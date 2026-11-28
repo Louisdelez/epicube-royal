@@ -1,0 +1,19 @@
+[package]
+name = "client"
+version = "0.1.0"
+edition = "2021"
+
+[[bin]]
+name = "epicube-royal"
+path = "src/main.rs"
+
+[dependencies]
+shared = { path = "../shared" }
+glam.workspace = true
+wgpu = { version = "30", default-features = false, features = ["std", "parking_lot", "vulkan", "vulkan-portability", "metal", "wgsl"] }
+winit = "0.30"
+bytemuck = { version = "1", features = ["derive"] }
+pollster = "0.4"
+png = "0.17"
+fontdue = "0.9"
+rodio = { version = "0.20", default-features = false, features = ["vorbis"] }

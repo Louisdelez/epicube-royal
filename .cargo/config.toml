@@ -1,0 +1,6 @@
+# Rien d'imposé ici : le jeu se compile tel quel pour macOS, Linux et Windows, et le
+# binaire obtenu tourne sur n'importe quel ordinateur de la même famille.
+#
+# Pour une version réglée sur le processeur de cette machine seulement (AVX2, FMA… ;
+# le binaire ne doit alors pas être distribué) :
+#   RUSTFLAGS="-C target-cpu=native" cargo build --release

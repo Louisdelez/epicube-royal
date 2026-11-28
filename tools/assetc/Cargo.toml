@@ -1,0 +1,12 @@
+[package]
+name = "assetc"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+shared = { path = "../../shared" }
+glam.workspace = true
+gltf = "1.4"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+meshopt = "0.7"
+bytemuck = "1"

@@ -1,0 +1,11 @@
+# Compilation
+/target/
+
+# Images de référence et captures de travail (non distribuées)
+/reference/
+/captures/
+
+# Système
+.DS_Store
+Thumbs.db
+*.swp

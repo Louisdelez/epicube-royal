@@ -37,7 +37,7 @@ jobs:
           dir="epicube-royal-${{ github.ref_name }}-${{ matrix.name }}"
           mkdir "$dir"
           cp "target/${{ matrix.target }}/release/epicube-royal${{ matrix.ext }}" "target/${{ matrix.target }}/release/epicube-royal-server${{ matrix.ext }}" "$dir/"
-          cp README.md LICENSE CREDITS.md "$dir/"
+          cp README.md LICENSE CREDITS.md CHANGELOG.md "$dir/"
           cp docs/INSTALLATION.md docs/JOUER.md docs/SERVEUR.md "$dir/"
           if [ "${{ runner.os }}" = "Windows" ]; then
             7z a "$dir.zip" "$dir" > /dev/null

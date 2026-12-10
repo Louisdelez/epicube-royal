@@ -355,9 +355,16 @@ impl Gfx {
         let size = window.inner_size();
         let (w, h) = (size.width.max(1), size.height.max(1));
         // Vulkan sur tous les systèmes : natif sous Linux et Windows, via MoltenVK sur macOS.
-        // Metal natif seulement si le joueur l'a choisi (macOS). Jamais de repli silencieux :
-        // le moteur réellement utilisé est affiché dans le titre de la fenêtre.
-        let backends: &[wgpu::Backends] = if metal { &[wgpu::Backends::METAL] } else { &[wgpu::Backends::VULKAN] };
+        // Sous macOS, si MoltenVK n'est pas installé, le jeu se rabat sur Metal natif (il
+        // démarre donc sur n'importe quel Mac) ; le joueur peut aussi choisir Metal d'office.
+        // Le moteur réellement utilisé est toujours affiché dans le titre de la fenêtre.
+        let backends: &[wgpu::Backends] = if metal {
+            &[wgpu::Backends::METAL]
+        } else if cfg!(target_os = "macos") {
+            &[wgpu::Backends::VULKAN, wgpu::Backends::METAL]
+        } else {
+            &[wgpu::Backends::VULKAN]
+        };
         let mut found = None;
         let mut last = String::new();
         for b in backends {
@@ -388,7 +395,7 @@ impl Gfx {
             return Err(if metal {
                 format!("aucun adaptateur Metal : {last}")
             } else if cfg!(target_os = "macos") {
-                format!("aucun adaptateur Vulkan (MoltenVK est-il installé ? `brew install molten-vk vulkan-loader`) : {last}")
+                format!("aucun adaptateur Vulkan ni Metal : {last}")
             } else {
                 format!("aucune carte graphique compatible Vulkan (pilote graphique à jour ?) : {last}")
             });

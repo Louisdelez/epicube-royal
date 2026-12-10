@@ -1,3 +1,5 @@
+// Sous Windows, la version finale s'ouvre sans fenêtre de console.
+#![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 //! Client Epicube Royal : fenêtre winit, rendu wgpu sur Vulkan, boucle de jeu.
 //!
 //! Usage : client [adresse:port] [pseudo]
@@ -9,6 +11,7 @@ mod fx;
 mod game;
 mod gfx;
 mod hud;
+mod local_server;
 mod mesh;
 mod models;
 mod net;
@@ -1134,4 +1137,5 @@ fn main() {
         },
     };
     event_loop.run_app(&mut app).expect("exécution");
+    local_server::stop_all();
 }

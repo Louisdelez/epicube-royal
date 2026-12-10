@@ -29,6 +29,7 @@ client/src/
   scenery.rs   maillages du décor et des bâtiments
   character.rs personnage articulé et animations
   models.rs    chargement des modèles, textures, carte de l'île
+  local_server.rs  serveur local lancé par le jeu quand il n'y en a pas
   hud.rs, fx.rs, settings.rs
 ```
 
@@ -39,8 +40,10 @@ Le code est le même pour macOS, Linux et Windows. Les seules différences tienn
 - `client/build.rs` : sous macOS, ajoute les emplacements de MoltenVK au chemin de recherche des bibliothèques.
 - `client/src/settings.rs` : dossier des réglages propre à chaque système.
 - `client/src/hud.rs` : liste des polices système essayées.
+- `client/src/local_server.rs` : nom de l'exécutable du serveur, et pas de fenêtre de console pour lui sous Windows.
+- `client/src/main.rs` : sous Windows, la version finale s'ouvre sans fenêtre de console.
 
-Le rendu passe par wgpu sur Vulkan partout (via MoltenVK sous macOS, où Metal natif reste proposé en option). Les touches sont lues par position physique, donc indépendamment de la disposition du clavier.
+Le rendu passe par wgpu sur Vulkan partout (via MoltenVK sous macOS ; sans MoltenVK, le jeu se rabat sur Metal natif, que le joueur peut aussi choisir d'office). Les touches sont lues par position physique, donc indépendamment de la disposition du clavier.
 
 ## Réseau
 
@@ -65,6 +68,11 @@ Tout est calculé par formules, sans fichier de carte : un même code donne le m
 - Le monde est un seul grand tampon de sommets, découpé en zones chargées selon la distance (versions détaillées, moyennes et lointaines).
 - Passes : ombres, profondeur, occlusion ambiante à mi-résolution, couleur, puis finition (halo lumineux, lissage des bords, contraste).
 - Les matières (herbe, roche, routes, murs, feuillage…) sont dessinées dans le shader ; le tracé des routes y arrive par une texture de distances.
+
+## Distribution
+
+- **Releases GitHub** : une étiquette `v…` lance `.github/workflows/release.yml`, qui compile le jeu et le serveur pour Linux, Windows et macOS (Apple et Intel) et attache une archive par système, nommée `epicube-royal-<version>-<système>-<architecture>`.
+- **Epicube Hub** : la fiche du jeu `epicube-royal` est liée au dépôt GitHub. Le serveur du Hub relit la dernière release, reconnaît chaque archive à son nom et propose la mise à jour aux joueurs. L'exécutable lancé est `epicube-royal` ; les réglages vivent hors du dossier du jeu (`%APPDATA%`, `~/.config`), rien n'est donc à conserver lors des mises à jour.
 
 ## Tests
 

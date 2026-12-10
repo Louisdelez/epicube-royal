@@ -24,41 +24,28 @@ Jeu de tir et de construction à la troisième personne, écrit en **Rust** : on
 
 ## Télécharger
 
-Les versions prêtes à l'emploi sont sur la page [Releases](../../releases) : une archive par système, qui contient le jeu (`epicube-royal`) et le serveur (`epicube-royal-server`). Tout est dans ces deux programmes, il n'y a rien d'autre à installer que le pilote graphique.
+### Avec Epicube Hub (le plus simple)
 
-| Système | Ce qu'il faut |
-|---|---|
-| Windows 10 ou 11 | une carte graphique et un pilote qui gèrent **Vulkan** (tous les pilotes récents NVIDIA, AMD et Intel) |
-| Linux | Vulkan (`vulkan-tools` pour vérifier avec `vulkaninfo`), ALSA ou PipeWire pour le son |
-| macOS 12 ou plus | MoltenVK et le chargeur Vulkan : `brew install molten-vk vulkan-loader` |
+Epicube Royal est disponible dans [Epicube Hub](https://epicube.ch), le lanceur des jeux Epicube : il l'installe, le lance et le met à jour tout seul à chaque nouvelle version. Le lanceur se télécharge sur la page de [ses releases](https://github.com/Louisdelez/epicube-hub/releases/latest).
+
+### Archives
+
+Les versions prêtes à l'emploi sont aussi sur la page [Releases](../../releases) : une archive par système, qui contient le jeu (`epicube-royal`) et le serveur (`epicube-royal-server`).
+
+| Système | Archive | Ce qu'il faut |
+|---|---|---|
+| Windows 10 ou 11 | `windows-x86_64.zip` | un pilote graphique qui gère **Vulkan** (tous les pilotes récents NVIDIA, AMD et Intel) |
+| Linux | `linux-x86_64.tar.gz` | Vulkan, et ALSA ou PipeWire pour le son |
+| macOS 12 ou plus, puce Apple | `macos-arm64.tar.gz` | rien : Vulkan si MoltenVK est installé, sinon Metal |
+| macOS 12 ou plus, Intel | `macos-x86_64.tar.gz` | idem |
 
 Le détail, système par système, est dans [docs/INSTALLATION.md](docs/INSTALLATION.md).
 
 ## Jouer
 
-1. Lancer le serveur du mode voulu :
-   - Build Fight : `epicube-royal-server` (port UDP 7777)
-   - Battle Royale : `epicube-royal-server --br` (port UDP 7778)
-2. Lancer le jeu : `epicube-royal`, saisir un pseudo et l'adresse du serveur (`127.0.0.1:7777` pour jouer sur sa propre machine), puis choisir le mode.
+**Seul ou sur sa propre machine** : lancer `epicube-royal`, saisir un pseudo et laisser l'adresse `127.0.0.1:7777`, puis choisir **Build Fight** ou **Battle Royale**. Le jeu démarre lui-même le serveur qu'il lui faut, sans fenêtre, et l'arrête en quittant.
 
-Pour jouer à plusieurs, les autres joueurs saisissent l'adresse de la machine qui fait tourner le serveur. Voir [docs/SERVEUR.md](docs/SERVEUR.md).
-
-### Touches par défaut
-
-Les touches sont repérées par leur position sur le clavier : la disposition est la même en AZERTY et en QWERTY (la touche notée `W` ici est `Z` sur un clavier français). Toutes se changent dans Paramètres.
-
-| Action | Touche | Action | Touche |
-|---|---|---|---|
-| Avancer, reculer, gauche, droite | `W` `S` `A` `D` | Mur, sol, rampe, cône | `Q` `F` `C` `V` |
-| Sauter | `Espace` | Éditer une pièce | `G` |
-| Sprinter | `Maj gauche` | Changer de matériau | clic droit en construction |
-| S'accroupir, glisser | `Ctrl gauche` | Pioche, emplacements 1 à 5 | `1` à `6` |
-| Tirer, poser | clic gauche | Recharger | `R` |
-| Viser | clic droit | Ramasser, ouvrir une porte, un coffre, allumer un feu | `E` |
-| Inventaire | `Tab` | Lâcher l'objet | `X` |
-| Carte | `M` | Menu | `Échap` |
-
-Le guide complet est dans [docs/JOUER.md](docs/JOUER.md).
+**À plusieurs** : un joueur lance le serveur (`epicube-royal-server`, ou `epicube-royal-server --br` pour le Battle Royale), les autres saisissent l'adresse de sa machine. Voir [docs/SERVEUR.md](docs/SERVEUR.md).
 
 ## Compiler depuis les sources
 
@@ -87,6 +74,7 @@ cargo test                                # les tests
 | [docs/SERVEUR.md](docs/SERVEUR.md) | héberger une partie, ports, options |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | organisation du code, réseau, rendu, génération de l'île, tests |
 | [docs/JOURNAL.md](docs/JOURNAL.md) | notes de conception détaillées, système par système |
+| [CHANGELOG.md](CHANGELOG.md) | ce qui change d'une version à l'autre |
 | [CREDITS.md](CREDITS.md) | origine et licence des sons, textures et modèles |
 
 ## Licence

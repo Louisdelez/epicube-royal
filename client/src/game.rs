@@ -158,6 +158,8 @@ pub struct Game {
     bus_to: Vec3,
     menu_msg: String,
     connect_at: Option<f32>,
+    /// Délai accordé au serveur pour répondre (plus long quand le jeu vient de le lancer).
+    connect_wait: f32,
     names: HashMap<u8, String>,
     sent: VecDeque<(u32, Instant)>,
     ping: f32,
@@ -293,6 +295,7 @@ impl Game {
             bus_to: Vec3::X,
             menu_msg: String::new(),
             connect_at: None,
+            connect_wait: 6.0,
             names: HashMap::new(),
             sent: VecDeque::new(),
             ping: 0.0,
@@ -396,6 +399,9 @@ impl Game {
         if !addr.contains(':') {
             addr = format!("{addr}:{PORT}");
         }
+        // Rien n'écoute à cette adresse locale : le jeu lance son propre serveur.
+        let island = self.want_br || std::env::var_os("BF_BR").is_some();
+        self.connect_wait = if crate::local_server::ensure(&addr, island) { 20.0 } else { 6.0 };
         match Net::connect(&addr) {
             Ok(net) => {
                 self.net = Some(net);
@@ -1063,7 +1069,7 @@ impl Game {
                     self.connect_at = Some(self.now());
                 }
             }
-            if self.connect_at.is_some_and(|t| self.now() - t > 6.0) {
+            if self.connect_at.is_some_and(|t| self.now() - t > self.connect_wait) {
                 self.disconnect("Serveur injoignable. Est-il lancé ?");
             }
             return;
@@ -3182,7 +3188,7 @@ impl Game {
                 if !self.menu_msg.is_empty() {
                     u.label_c(cx, cy + 252.0 * s, 17.0 * s, &self.menu_msg, [1.0, 0.45, 0.38, 1.0]);
                 }
-                u.label(18.0 * s, h - 30.0 * s, 13.0 * s, "Entrée pour jouer   -   Le serveur se lance avec : cargo run --release -p server", SOFT);
+                u.label(18.0 * s, h - 30.0 * s, 13.0 * s, "Entrée pour jouer   -   Adresse 127.0.0.1 : le jeu lance lui-même son serveur", SOFT);
             }
             Screen::Pause => {
                 let (bw, ph) = (360.0 * s, 372.0 * s);

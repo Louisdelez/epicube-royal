@@ -2,7 +2,11 @@
 
 Le serveur fait autorité : il simule les déplacements, valide les constructions, les tirs et les ramassages, et envoie l'état du monde aux joueurs. Il n'a pas de fenêtre et tourne aussi bien sur un ordinateur de jeu que sur une machine sans écran.
 
-## Lancer
+## Jouer seul : rien à faire
+
+Quand le joueur rejoint une adresse locale (`127.0.0.1`, `localhost`) et qu'aucun serveur n'y écoute, le jeu lance lui-même `epicube-royal-server`, qui se trouve dans le même dossier que lui, sans fenêtre, sur le port du mode choisi. Il l'arrête en quittant. Un serveur déjà lancé à la main sur ce port est utilisé tel quel.
+
+## Lancer un serveur à la main
 
 ```bash
 epicube-royal-server            # Build Fight, port UDP 7777

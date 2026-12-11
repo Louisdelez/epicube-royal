@@ -11,6 +11,9 @@ use std::sync::OnceLock;
 /// Objets tenus, dans l'ordre des identifiants du serveur (0 = pioche … 11 = grosse potion).
 pub const PROP_COUNT: usize = 12;
 
+/// Personnages jouables, dans l'ordre des modèles `char0` à `char4`.
+pub const CHARACTERS: [&str; 5] = ["SKYFOX MAVERICK", "URBAN TRAILBLAZER", "ORANGE VANGUARD", "VIOLET VELOCITY", "TRAILBLAZER MAYA"];
+
 /// Premier des modèles ajoutés après les personnages : coffres, caisses, munitions, matériaux.
 pub const EXTRA_FIRST: usize = 17;
 pub const MESH_CHEST: usize = 17;

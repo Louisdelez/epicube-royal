@@ -60,6 +60,10 @@ enum Step {
     /// Remplit la carte de constructions (banc d'essai).
     Bench,
     Open(Screen),
+    /// Onglet des paramètres.
+    SettingsTab(u8),
+    /// Personnage choisi (sans l'enregistrer).
+    Character(u8),
     Scores(bool),
     /// Ramasse ces objets au sol, dans l'ordre.
     Grab(&'static [u8]),
@@ -73,7 +77,7 @@ const PRELUDE: u32 = 490;
 
 fn demo_script(kind: &str) -> Vec<(u32, Step)> {
     let mut s = demo_body(kind);
-    if matches!(kind, "menu" | "walker" | "carte" | "edits" | "bench" | "skins" | "tenue" | "vise" | "editvue" | "kit" | "mire" | "ile" | "bus" | "decor" | "anims" | "fixe" | "feu" | "porte" | "vue" | "loin" | "maison" | "tour" | "plan") {
+    if matches!(kind, "menu" | "perso" | "persojeu" | "walker" | "carte" | "edits" | "bench" | "skins" | "tenue" | "vise" | "editvue" | "kit" | "mire" | "ile" | "bus" | "decor" | "anims" | "fixe" | "feu" | "porte" | "vue" | "loin" | "maison" | "tour" | "plan") {
         return s;
     }
     // Marche jusqu'au V, descend la rangée de butin jusqu'au bout, puis la remonte en ramassant.
@@ -102,6 +106,20 @@ fn demo_body(kind: &str) -> Vec<(u32, Step)> {
     let tap = |t: u32, k: KeyCode| [(t, Key(k, true)), (t + 2, Key(k, false))];
     let click = |t: u32| [(t, Lmb(true)), (t + 3, Lmb(false))];
     let mut s: Vec<(u32, Step)> = Vec::new();
+    if kind == "perso" || kind == "persojeu" {
+        // Paramètres, onglet Personnage : les cinq personnages l'un après l'autre (« perso » depuis
+        // le menu, « persojeu » en partie).
+        let t0 = if kind == "perso" { 30 } else { 90 };
+        s.push((t0, Step::Open(Screen::Settings)));
+        s.push((t0 + 2, Step::SettingsTab(2)));
+        for k in 0..5u8 {
+            let t = t0 + 10 + k as u32 * 40;
+            s.push((t, Step::Character(k)));
+            s.push((t + 30, Shot(Box::leak(format!("p{k}.png").into_boxed_str()))));
+        }
+        s.push((t0 + 220, Quit));
+        return s;
+    }
     if kind == "menu" {
         // Hors connexion : menu principal puis paramètres.
         s.push((30, Shot("m1_menu.png")));
@@ -766,6 +784,8 @@ impl App {
                 Step::Held(254) => self.game.demo_tab(1),
                 Step::Held(h) => self.game.demo_held = (*h != 255).then_some(*h),
                 Step::Skin(k) => self.game.demo_skin = Some(*k),
+                Step::SettingsTab(t) => self.game.demo_tab(*t),
+                Step::Character(k) => self.game.settings.character = *k,
                 Step::Pose(k) => self.game.demo_pose = *k,
                 Step::Wheel(fx, fy, by) => {
                     if let Some(gfx) = &self.gfx {
@@ -1078,7 +1098,7 @@ fn main() {
     let script = std::env::var("BF_SCRIPT").unwrap_or_default();
     let demo = std::env::var("BF_DEMO").ok().map(|dir| {
         let _ = std::fs::create_dir_all(&dir);
-        Demo { script: demo_script(&script), next: 0, tick: 0, dir, base_yaw: None, offline: script == "menu" }
+        Demo { script: demo_script(&script), next: 0, tick: 0, dir, base_yaw: None, offline: script == "menu" || script == "perso" }
     });
     if let Some(addr) = &addr {
         settings.server = addr.clone();
@@ -1102,7 +1122,7 @@ fn main() {
     if let Ok(v) = std::env::var("BF_POST") {
         settings.post = v != "0";
     }
-    let auto = addr.is_some() && script != "menu";
+    let auto = addr.is_some() && script != "menu" && script != "perso";
     let event_loop = EventLoop::new().expect("boucle d'événements");
     event_loop.set_control_flow(ControlFlow::Poll);
     let mut app = App {

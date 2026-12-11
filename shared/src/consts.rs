@@ -47,6 +47,8 @@ pub const MAX_SHIELD: i16 = 100;
 pub const RESPAWN_TIME: f32 = 3.0;
 pub const PORT: u16 = 7777;
 pub const MAX_PLAYERS: usize = 8;
+/// Plus grand rang de personnage accepté (le client n'affiche que ceux qu'il connaît).
+pub const MAX_CHARACTER: u8 = 31;
 
 pub struct WeaponStats {
     pub name: &'static str,

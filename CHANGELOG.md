@@ -1,5 +1,11 @@
 # Versions
 
+## 0.3.0
+
+- **Choix du personnage** : un onglet Personnage dans les Paramètres, avec les cinq personnages (Skyfox Maverick, Urban Trailblazer, Orange Vanguard, Violet Velocity, Trailblazer Maya). Le personnage choisi s'affiche en grand, tourne sur lui-même, est enregistré, et les autres joueurs le voient. On peut en changer en pleine partie.
+- Auparavant, chaque joueur recevait un personnage imposé d'après son numéro.
+- Le protocole réseau change : un jeu 0.3.0 ne se connecte qu'à un serveur 0.3.0.
+
 ## 0.2.0
 
 - **Disponible dans Epicube Hub**, qui installe et met à jour le jeu.

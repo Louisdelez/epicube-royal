@@ -52,6 +52,7 @@ Le rendu passe par wgpu sur Vulkan partout (via MoltenVK sous macOS ; sans Molte
 - **Serveur vers client** : un instantané des joueurs 30 fois par seconde, et les événements du monde, fiables et ordonnés.
 - Le client prédit ses propres déplacements avec la même physique que le serveur, puis se recale ; les autres joueurs sont interpolés.
 - Sur l'île, client et serveur calculent le même monde de départ : seuls les écarts sont transmis.
+- Le personnage choisi est annoncé à la connexion (`Hello`), changé en partie par l'action `Character`, et redistribué à tous dans la liste des joueurs (`Roster`). Le serveur ne fait que le transmettre : il n'a aucun effet sur le jeu.
 
 ## L'île
 

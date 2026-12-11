@@ -161,6 +161,8 @@ pub struct Game {
     /// Délai accordé au serveur pour répondre (plus long quand le jeu vient de le lancer).
     connect_wait: f32,
     names: HashMap<u8, String>,
+    /// Personnage de chaque joueur, d'après la liste du serveur.
+    characters: HashMap<u8, u8>,
     sent: VecDeque<(u32, Instant)>,
     ping: f32,
     banner: Option<(String, f32)>,
@@ -297,6 +299,7 @@ impl Game {
             connect_at: None,
             connect_wait: 6.0,
             names: HashMap::new(),
+            characters: HashMap::new(),
             sent: VecDeque::new(),
             ping: 0.0,
             banner: None,
@@ -1063,7 +1066,7 @@ impl Game {
         if self.my_id.is_none() {
             self.hello_cd -= DT;
             if self.hello_cd <= 0.0 {
-                self.send(&ClientMsg::Hello { name: self.settings.name.clone() });
+                self.send(&ClientMsg::Hello { name: self.settings.name.clone(), character: self.settings.character });
                 self.hello_cd = 0.5;
                 if self.connect_at.is_none() {
                     self.connect_at = Some(self.now());
@@ -1639,7 +1642,8 @@ impl Game {
                 self.opened = vec![false; containers().len()];
             }
             Event::Roster(list) => {
-                self.names = list.into_iter().collect();
+                self.characters = list.iter().map(|(id, _, k)| (*id, *k)).collect();
+                self.names = list.into_iter().map(|(id, name, _)| (id, name)).collect();
             }
         }
     }
@@ -1703,7 +1707,20 @@ impl Game {
             cam = c + Vec3::new(a.cos() * 30.0, 9.0, a.sin() * 30.0);
             fwd = (c - cam).normalize();
         }
-        if self.me.is_some() {
+        // Onglet « Personnage » des paramètres : caméra de présentation, face au personnage choisi,
+        // qui apparaît dans la moitié droite de l'écran (le panneau occupe la gauche).
+        let showcase = self.screen == Screen::Settings && self.settings_tab == 2;
+        let showcase_spot = showcase.then(|| match self.me {
+            Some(_) => pos,
+            None => Vec3::new(ARENA as f32 * CELL * 0.5, 0.0, ARENA as f32 * CELL * 0.5 + 14.0),
+        });
+        if let Some(spot) = showcase_spot {
+            let d = if self.me.is_some() { Vec3::new(self.yaw.sin(), 0.0, self.yaw.cos()) } else { Vec3::Z };
+            cam = spot + d * 3.4 + Vec3::Y * 1.25;
+            let right = (-d).cross(Vec3::Y).normalize_or(Vec3::X);
+            fwd = (spot + Vec3::Y * 0.95 - right * 1.15 - cam).normalize();
+        }
+        if self.me.is_some() && !showcase {
             // Recul et tremblement : purement visuels, la visée ne bouge pas.
             let t = now * 47.0;
             let jitter = Vec3::new(t.sin(), (t * 1.3).cos(), (t * 0.7).sin()) * self.shake * 0.05;
@@ -1984,7 +2001,7 @@ impl Game {
         let mut skins: Vec<SkinDraw> = Vec::new();
         let mut models: Vec<ModelDraw> = Vec::new();
         let rigs = crate::models::rigs();
-        let mut add_body = |bones: &mut Vec<Mat4>, pos: Vec3, yaw: f32, pitch: f32, id: u8, held: Held, anim: &Anim, aim: Vec3| {
+        let mut add_body = |bones: &mut Vec<Mat4>, pos: Vec3, yaw: f32, pitch: f32, id: u8, skin: usize, held: Held, anim: &Anim, aim: Vec3| {
             let tint = character::player_tint(id);
             if rigs.is_empty() {
                 let base = character::pose_bones(bones, pos, yaw, pitch, held, anim);
@@ -1992,8 +2009,8 @@ impl Game {
                 skins.push(SkinDraw { mesh: held.mesh(), base, tint });
                 return;
             }
-            // Chaque joueur a son personnage, d'après son numéro.
-            let skin = id as usize % rigs.len();
+            // Chaque joueur a le personnage qu'il a choisi.
+            let skin = skin % rigs.len();
             let posed = character::pose_rig(bones, &rigs[skin], pos, yaw, pitch, held, anim, aim);
             models.push(ModelDraw { mesh: crate::models::PROP_COUNT + skin, base: posed.base });
             if held == Held::Blueprint {
@@ -2004,7 +2021,7 @@ impl Game {
                 bones.push(posed.item);
             }
         };
-        if let Some(me) = self.me.filter(|m| m.alive) {
+        if let Some(me) = self.me.filter(|m| m.alive && !showcase) {
             // Caméra collée au joueur (dos au mur) : on masque son modèle.
             if cam.distance(pivot) > 1.2 - 0.6 * self.ads_t && !scoped && !me.bus {
                 let held = match self.mode {
@@ -2026,13 +2043,22 @@ impl Game {
                     d = d.min(g);
                 }
                 let aim = start + look * d.max(3.0);
-                add_body(&mut bones, pos, self.yaw, self.pitch, self.demo_skin.unwrap_or(me.id), held, &anim, aim);
+                let skin = self.demo_skin.map_or(self.settings.character as usize, |k| k as usize);
+                add_body(&mut bones, pos, self.yaw, self.pitch, self.demo_skin.unwrap_or(me.id), skin, held, &anim, aim);
             }
         }
         for r in self.remotes.values().filter(|r| r.snap.alive && !r.snap.bus) {
             let anim = self.anims.get(&r.snap.id).copied().unwrap_or_default();
             let aim = r.pos() + Vec3::Y * EYE + right_h(r.snap.yaw) * character::AIM_SIDE + look_dir(r.snap.yaw, r.snap.pitch) * 40.0;
-            add_body(&mut bones, r.pos(), r.snap.yaw, r.snap.pitch, r.snap.id, Held::from_weapon(r.snap.weapon), &anim, aim);
+            let skin = self.characters.get(&r.snap.id).map_or(r.snap.id as usize, |k| *k as usize);
+            add_body(&mut bones, r.pos(), r.snap.yaw, r.snap.pitch, r.snap.id, skin, Held::from_weapon(r.snap.weapon), &anim, aim);
+        }
+        // Onglet « Personnage » des paramètres : le personnage choisi tourne sur lui-même.
+        if let Some(spot) = showcase_spot {
+            let yaw = now * 0.6;
+            let aim = spot + Vec3::Y * EYE + Vec3::new(yaw.sin(), 0.0, yaw.cos()) * 20.0;
+            let id = self.me.map_or(0, |m| m.id);
+            add_body(&mut bones, spot, yaw, 0.0, id, self.settings.character as usize, Held::from_weapon(PICKAXE), &Anim::default(), aim);
         }
         for (from, to, ttl) in &self.tracers {
             mesh::tracer_mesh(&mut blend, *from, *to, (ttl / 0.07).clamp(0.0, 1.0));
@@ -2179,7 +2205,10 @@ impl Game {
         }
 
         let mut u = Ui::new(atlas);
-        self.build_hud(&mut u, w, h, ui, info, fps, view_proj, now);
+        // Dans l'onglet « Personnage », l'interface de jeu ne cache pas le personnage présenté.
+        if !showcase {
+            self.build_hud(&mut u, w, h, ui, info, fps, view_proj, now);
+        }
         if self.screen != Screen::Playing {
             self.menu(&mut u, w, h, ui);
         }
@@ -3153,7 +3182,9 @@ impl Game {
         const ACCENT: Color = [1.0, 0.82, 0.16, 1.0];
         let m = self.mouse;
         let (cx, cy) = (w * 0.5, h * 0.5);
-        u.rect(0.0, 0.0, w, h, [0.02, 0.04, 0.10, if self.screen == Screen::Main { 0.38 } else { 0.62 }]);
+        let showcase = self.screen == Screen::Settings && self.settings_tab == 2;
+        let veil = if self.screen == Screen::Main { 0.38 } else if showcase { 0.12 } else { 0.62 };
+        u.rect(0.0, 0.0, w, h, [0.02, 0.04, 0.10, veil]);
         match self.screen {
             Screen::Main => {
                 let bw = 400.0 * s;
@@ -3216,20 +3247,48 @@ impl Game {
             Screen::Settings => {
                 let (pw, ph) = ((w - 60.0 * s).min(980.0 * s), (h - 40.0 * s).min(640.0 * s));
                 let (x, y) = (cx - pw * 0.5, cy - ph * 0.5);
-                u.rrect(x, y, pw, ph, 16.0 * s, [0.03, 0.05, 0.11, 0.93]);
+                // Onglet « Personnage » : le panneau ne couvre que la gauche, le personnage choisi
+                // est visible à droite, dans le décor.
+                let picking = self.settings_tab == 2;
+                u.rrect(x, y, if picking { pw * 0.40 } else { pw }, ph, 16.0 * s, [0.03, 0.05, 0.11, 0.93]);
                 u.label(x + 30.0 * s, y + 18.0 * s, 38.0 * s, "PARAMÈTRES", ACCENT);
                 // Colonne de gauche : réglages de jeu.
                 let (lx, lw) = (x + 30.0 * s, pw * 0.32);
                 let mut ly = y + 74.0 * s;
-                // Deux onglets pour la colonne de gauche.
-                let tw = lw * 0.5 - 4.0 * s;
-                if button(u, &m, lx, ly - 8.0 * s, tw, 32.0 * s, s, "JEU", self.settings_tab == 0) {
-                    self.settings_tab = 0;
-                }
-                if button(u, &m, lx + tw + 8.0 * s, ly - 8.0 * s, tw, 32.0 * s, s, "BUILD ET SON", self.settings_tab == 1) {
-                    self.settings_tab = 1;
+                // Trois onglets pour la colonne de gauche.
+                let tabw = pw * 0.40 - 60.0 * s;
+                let widths = [tabw * 0.24, tabw * 0.38, tabw * 0.38];
+                let mut tx = lx;
+                for (i, (name, tw)) in ["JEU", "BUILD ET SON", "PERSONNAGE"].iter().zip(widths).enumerate() {
+                    if button(u, &m, tx, ly - 8.0 * s, tw - 8.0 * s, 32.0 * s, s, name, self.settings_tab == i as u8) {
+                        self.settings_tab = i as u8;
+                    }
+                    tx += tw;
                 }
                 ly += 40.0 * s;
+                if self.settings_tab == 2 {
+                    u.label(lx, ly, 15.0 * s, "Choisis ton personnage.", WHITE);
+                    u.label(lx, ly + 22.0 * s, 13.0 * s, "Les autres joueurs le voient aussi.", SOFT);
+                    ly += 60.0 * s;
+                    let bw = pw * 0.40 - 60.0 * s;
+                    let mut picked = None;
+                    for (k, name) in crate::models::CHARACTERS.iter().enumerate() {
+                        if button(u, &m, lx, ly, bw, 46.0 * s, s, name, self.settings.character as usize == k) {
+                            picked = Some(k as u8);
+                        }
+                        ly += 56.0 * s;
+                    }
+                    if let Some(k) = picked.filter(|k| *k != self.settings.character) {
+                        self.settings.character = k;
+                        self.settings.save();
+                        // En partie, le changement est annoncé tout de suite aux autres joueurs.
+                        if self.me.is_some() {
+                            self.act(Action::Character(k));
+                        }
+                    }
+                    let name = crate::models::CHARACTERS[self.settings.character as usize % crate::models::CHARACTERS.len()];
+                    u.label_c(x + pw * 0.72, y + ph - 64.0 * s, 34.0 * s, name, ACCENT);
+                }
                 let st = &mut self.settings;
                 if self.settings_tab == 1 {
                     // Réglages de construction et d'édition, repris de ceux de Fortnite.
@@ -3307,7 +3366,8 @@ impl Game {
                     st.show_fps = !st.show_fps;
                 }
                 }
-                // Colonne de droite : touches, sur deux sous-colonnes.
+                // Colonne de droite : touches, sur deux sous-colonnes (pas dans l'onglet Personnage).
+                if !picking {
                 let kx = x + pw * 0.40;
                 let kw = (x + pw - 30.0 * s - kx - 32.0 * s) / 3.0;
                 u.label(kx, y + 84.0 * s, 17.0 * s, "TOUCHES", SOFT);
@@ -3324,9 +3384,14 @@ impl Game {
                         self.rebinding = Some(i);
                     }
                 }
+                }
                 let by = y + ph - 68.0 * s;
-                if button(u, &m, x + pw - 230.0 * s, by, 200.0 * s, 48.0 * s, s, "RETOUR", true) {
+                let back_x = if picking { x + 30.0 * s } else { x + pw - 230.0 * s };
+                if button(u, &m, back_x, by, 200.0 * s, 48.0 * s, s, "RETOUR", true) {
                     self.close_submenu();
+                }
+                if picking {
+                    return;
                 }
                 if button(u, &m, x + 30.0 * s, by, 240.0 * s, 48.0 * s, s, "TOUCHES PAR DÉFAUT", false) {
                     self.settings.keys = BINDS.map(|b| b.3);

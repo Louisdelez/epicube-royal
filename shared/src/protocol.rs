@@ -46,11 +46,14 @@ pub enum Action {
     Light(u16),
     /// Ouvre ou ferme la porte d'un mur.
     Door(PieceKey),
+    /// Change de personnage en cours de partie.
+    Character(u8),
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub enum ClientMsg {
-    Hello { name: String },
+    /// `character` : personnage choisi par le joueur (rang dans la liste du jeu).
+    Hello { name: String, character: u8 },
     Tick {
         /// Dernières entrées (redondance contre la perte de paquets).
         inputs: Vec<InputCmd>,
@@ -132,8 +135,8 @@ pub enum Event {
     Match { phase: u8, secs: f32, from: Vec3, to: Vec3 },
     /// Carte de la partie, envoyée en premier : l'île du Battle Royale, ou l'arène.
     Map { island: bool },
-    /// Liste complète des joueurs connectés : (identifiant, pseudo).
-    Roster(Vec<(u8, String)>),
+    /// Liste complète des joueurs connectés : (identifiant, pseudo, personnage).
+    Roster(Vec<(u8, String, u8)>),
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]

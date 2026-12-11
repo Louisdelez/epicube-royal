@@ -30,7 +30,7 @@ impl Bot {
         let sock = UdpSocket::bind("127.0.0.1:0").unwrap();
         sock.connect(("127.0.0.1", port)).unwrap();
         sock.set_read_timeout(Some(Duration::from_millis(5))).unwrap();
-        sock.send(&encode(&ClientMsg::Hello { name: name.into() })).unwrap();
+        sock.send(&encode(&ClientMsg::Hello { name: name.into(), character: 0 })).unwrap();
         Bot { sock, world: World::new_map(), me: None, others: vec![], seq: 0, action_seq: 0, pending: vec![], next_event: 1, events: vec![], loot: Default::default(), yaw: 0.0, pitch: 0.0 }
     }
 

@@ -21,6 +21,8 @@ struct Client {
     addr: SocketAddr,
     id: u8,
     name: String,
+    /// Personnage choisi par le joueur (seulement affiché par les clients).
+    character: u8,
     body: Body,
     yaw: f32,
     pitch: f32,
@@ -242,7 +244,7 @@ impl Server {
     fn on_msg(&mut self, addr: SocketAddr, msg: ClientMsg) {
         let idx = self.clients.iter().position(|c| c.addr == addr);
         match (msg, idx) {
-            (ClientMsg::Hello { name }, None) => {
+            (ClientMsg::Hello { name, character }, None) => {
                 if self.clients.len() >= MAX_PLAYERS {
                     let _ = self.socket.send_to(&encode(&ServerMsg::Full), addr);
                     return;
@@ -253,6 +255,7 @@ impl Server {
                     addr,
                     id,
                     name,
+                    character: character.min(MAX_CHARACTER),
                     body: Body::default(),
                     yaw: 0.0,
                     pitch: 0.0,
@@ -527,7 +530,7 @@ impl Server {
     }
 
     fn send_roster(&mut self) {
-        let roster = self.clients.iter().map(|c| (c.id, c.name.clone())).collect();
+        let roster = self.clients.iter().map(|c| (c.id, c.name.clone(), c.character)).collect();
         self.broadcast(Event::Roster(roster));
     }
 
@@ -624,6 +627,10 @@ impl Server {
             Action::Pickup(id) => self.pickup(ci, id),
             Action::Open(id) => self.open_container(ci, id as usize),
             Action::Light(id) => self.light_fire(ci, id),
+            Action::Character(k) => {
+                self.clients[ci].character = k.min(MAX_CHARACTER);
+                self.send_roster();
+            }
             Action::Door(key) => {
                 if let Some(p) = self.world.pieces.get_mut(&key) {
                     if let Some(tiles) = shared::world::door_tiles(key, p.edit) {

@@ -100,6 +100,8 @@ pub struct Settings {
     pub auto_scale: bool,
     /// Moteur graphique Metal natif au lieu de Vulkan (macOS ; pris en compte au redémarrage).
     pub metal: bool,
+    /// Personnage choisi (rang dans `models::CHARACTERS`).
+    pub character: u8,
     /// Construction, comme dans Fortnite. Confirmer l'édition au relâchement : relâcher le
     /// clic valide l'édition, sans rappuyer sur la touche d'édition.
     pub edit_on_release: bool,
@@ -136,6 +138,7 @@ impl Default for Settings {
             post: true,
             auto_scale: true,
             metal: false,
+            character: 0,
             edit_on_release: true,
             turbo_build: true,
             auto_material: true,
@@ -200,6 +203,7 @@ impl Settings {
                 "ao" => s.ao = v == "true",
                 "post" => s.post = v == "true",
                 "metal" => s.metal = v == "true",
+                "character" => s.character = v.parse().unwrap_or(0),
                 "auto_scale" => s.auto_scale = v == "true",
                 "edit_on_release" => s.edit_on_release = v == "true",
                 "turbo_build" => s.turbo_build = v == "true",
@@ -230,8 +234,8 @@ impl Settings {
         }
         let Some(p) = path() else { return };
         let mut out = format!(
-            "sens={}\nfov={}\ninvert_y={}\nshow_fps={}\nfullscreen={}\nvsync={}\nfps_limit={}\nrender_scale={}\nshadows={}\nao={}\npost={}\nmetal={}\nauto_scale={}\nedit_on_release={}\nturbo_build={}\nauto_material={}\nsimple_edit={}\nvolume={}\nname={}\nserver={}\n",
-            self.sens, self.fov, self.invert_y, self.show_fps, self.fullscreen, self.vsync, self.fps_limit, self.render_scale, self.shadows, self.ao, self.post, self.metal, self.auto_scale, self.edit_on_release, self.turbo_build, self.auto_material, self.simple_edit, self.volume, self.name, self.server
+            "sens={}\nfov={}\ninvert_y={}\nshow_fps={}\nfullscreen={}\nvsync={}\nfps_limit={}\nrender_scale={}\nshadows={}\nao={}\npost={}\nmetal={}\ncharacter={}\nauto_scale={}\nedit_on_release={}\nturbo_build={}\nauto_material={}\nsimple_edit={}\nvolume={}\nname={}\nserver={}\n",
+            self.sens, self.fov, self.invert_y, self.show_fps, self.fullscreen, self.vsync, self.fps_limit, self.render_scale, self.shadows, self.ao, self.post, self.metal, self.character, self.auto_scale, self.edit_on_release, self.turbo_build, self.auto_material, self.simple_edit, self.volume, self.name, self.server
         );
         for (i, b) in BINDS.iter().enumerate() {
             out += &format!("key.{}={:?}\n", b.1, self.keys[i]);

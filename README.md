@@ -8,9 +8,11 @@ Jeu de tir et de construction à la troisième personne, écrit en **Rust** : on
 |---|---|
 | ![L'île vue du ciel](docs/images/ile.jpg) | ![Une ville](docs/images/ville.jpg) |
 | ![Le pont suspendu](docs/images/pont.jpg) | ![La centrale](docs/images/centrale.jpg) |
+| ![Le choix du personnage](docs/images/personnage.jpg) | ![Le menu](docs/images/menu.jpg) |
 
 ## Ce qu'il y a dans le jeu
 
+- **Cinq personnages au choix** : Skyfox Maverick, Urban Trailblazer, Orange Vanguard, Violet Velocity et Trailblazer Maya, à choisir dans Paramètres > Personnage ; les autres joueurs voient celui qu'on a choisi.
 - **Construction** : quatre pièces (mur, sol, rampe, cône) en bois, brique ou métal, posées sur une grille de 4 m, qui montent en solidité après la pose et s'effondrent quand plus rien ne les porte.
 - **Édition** : chaque pièce se découpe case par case (fenêtre, porte, demi-mur, rampe tournée…). Un mur édité en porte reçoit un battant qui s'ouvre et se ferme.
 - **Combat** : pioche, fusil d'assaut, fusil à pompe, pistolet-mitrailleur, pistolet, fusil de précision, minigun, lance-roquettes ; visée à l'épaule propre à chaque arme, bouclier, soins.

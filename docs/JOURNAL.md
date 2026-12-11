@@ -245,7 +245,7 @@ et intégrés au programme à la compilation. Ils viennent de fichiers GLB beauc
 
 Seule la texture de couleur est gardée (pas de relief ni de métal : le rendu est de style dessin animé).
 Les jambes et le buste suivent les animations de marche et de course ; les bras sont placés sur l'objet tenu par le programme.
-Chaque joueur reçoit un des cinq personnages d'après son numéro.
+Chaque joueur choisit l'un des cinq personnages dans Paramètres > Personnage ; le choix passe par le serveur (message `Hello`, action `Character`, liste `Roster`).
 
 ### Coffres, munitions et icônes
 

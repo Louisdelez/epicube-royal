@@ -7,6 +7,10 @@
 | **Build Fight** | une arène plate de 80 m | 999 de chaque dès le départ |
 | **Battle Royale** | une île de 2 km de côté | à récolter à la pioche |
 
+## Choisir son personnage
+
+Dans **Paramètres > Personnage**, cinq personnages : Skyfox Maverick, Urban Trailblazer, Orange Vanguard, Violet Velocity et Trailblazer Maya. Celui qui est choisi s'affiche en grand et tourne sur lui-même. Le choix est enregistré, et les autres joueurs voient votre personnage. On peut en changer en pleine partie, depuis le menu pause.
+
 ## Se déplacer
 
 - **Sprint** : `Maj gauche`. L'endurance dure 10 secondes et se recharge en 5.

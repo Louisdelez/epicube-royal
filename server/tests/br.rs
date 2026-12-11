@@ -56,7 +56,7 @@ fn harvesting_scenery_with_the_pickaxe() {
     let sock = UdpSocket::bind("127.0.0.1:0").unwrap();
     sock.connect(("127.0.0.1", port)).unwrap();
     sock.set_read_timeout(Some(Duration::from_millis(5))).unwrap();
-    sock.send(&encode(&ClientMsg::Hello { name: "Bot".into() })).unwrap();
+    sock.send(&encode(&ClientMsg::Hello { name: "Bot".into(), character: 0 })).unwrap();
     let mut bot = Bot { sock, me: None, seq: 0, action_seq: 0, pending: vec![], next_event: 1, events: vec![], yaw: 0.0 };
     for _ in 0..40 {
         bot.pump(0);
